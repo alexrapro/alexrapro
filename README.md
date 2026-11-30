@@ -13,32 +13,10 @@ Founder and lead developer at **[webatom](https://webatom.ru)**, a studio that b
 
 ### What we build
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="assets/icons/websites.svg" width="40" height="40" alt="" /><br />
-      <b>Websites & stores</b><br />
-      <sub>Landing pages, corporate sites, e-commerce</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="assets/icons/apps.svg" width="40" height="40" alt="" /><br />
-      <b>Services & apps</b><br />
-      <sub>CRM systems and client portals, PWAs, Telegram bots</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="assets/icons/integrations.svg" width="40" height="40" alt="" /><br />
-      <b>Integrations & automation</b><br />
-      <sub>CRM, 1C and other systems, AI assistants, payments and Web3</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="assets/icons/design.svg" width="40" height="40" alt="" /><br />
-      <b>Design & brand</b><br />
-      <sub>Interface design, logos, brand identity</sub>
-    </td>
-  </tr>
-</table>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/alexrapro/alexrapro/main/assets/services-dark.svg" />
+  <img src="https://raw.githubusercontent.com/alexrapro/alexrapro/main/assets/services-light.svg" width="100%" alt="Websites &amp; stores: landing pages, corporate sites, e-commerce. Services &amp; apps: CRMs, client portals, PWAs, Telegram bots. Integrations &amp; automation: CRM &amp; 1C, AI assistants, payments, Web3. Design &amp; brand: interface design, logos, brand identity." />
+</picture>
 
 ### Stack
 

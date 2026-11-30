@@ -6,7 +6,7 @@ Outputs (in assets/):
   atom-light.svg,   atom-dark.svg    waving webatom mark next to the greeting
   typing.svg                         typewriter line (theme-neutral)
 
-All text is converted to vector paths (Inter Tight, OFL), so nothing depends on
+All text is converted to vector paths (Inter Tight 400/600, OFL), so nothing depends on
 fonts installed on the viewer's machine. The webatom wordmark comes from
 wordmark.svg (traced once from the landing's og-v3.png), so the output is pure
 vector with no embedded images.
@@ -48,14 +48,15 @@ REDUCED_MOTION = '@media (prefers-reduced-motion: reduce) { * { animation: none 
 
 # ---------------------------------------------------------------- text → path
 
-_font = TTFont(HERE / 'InterTight-400.woff2')
-_font.flavor = None
-_ttf = io.BytesIO()
-_font.save(_ttf)
-_HB_FONT = hb.Font(hb.Face(_ttf.getvalue()))
-_GLYPHS = _font.getGlyphSet()
-_ORDER = _font.getGlyphOrder()
-_UPM = _font['head'].unitsPerEm
+def _load(weight):
+    font = TTFont(HERE / f'InterTight-{weight}.woff2')
+    font.flavor = None
+    ttf = io.BytesIO()
+    font.save(ttf)
+    return hb.Font(hb.Face(ttf.getvalue())), font.getGlyphSet(), font.getGlyphOrder(), font['head'].unitsPerEm
+
+
+FONTS = {w: _load(w) for w in (400, 600)}
 
 
 def _num(v):
@@ -63,8 +64,9 @@ def _num(v):
     return '0' if s == '-0' else s
 
 
-def text_path(text, size, x=0.0, y=0.0):
+def text_path(text, size, x=0.0, y=0.0, weight=400):
     """Return (svg path data, advance width) for `text` with its left baseline at (x, y)."""
+    _HB_FONT, _GLYPHS, _ORDER, _UPM = FONTS[weight]
     buf = hb.Buffer()
     buf.add_str(text)
     buf.guess_segment_properties()
@@ -84,8 +86,9 @@ def text_path(text, size, x=0.0, y=0.0):
     return ' '.join(parts), pen_x * scale
 
 
-def glyph_stops(text, size):
+def glyph_stops(text, size, weight=400):
     """Cumulative advance after each glyph: [0, after 1st, after 2nd, ..., full width]."""
+    _HB_FONT, _, _, _UPM = FONTS[weight]
     buf = hb.Buffer()
     buf.add_str(text)
     buf.guess_segment_properties()
@@ -285,10 +288,94 @@ def typing():
 '''
 
 
+# ---------------------------------------------------------------- "What we build" cards
+
+# Icons: Lucide (ISC License, https://lucide.dev), 24×24 stroke icons.
+SERVICES = [
+    (
+        'Websites & stores',
+        'Landing pages, corporate sites, e-commerce',
+        '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+    ),
+    (
+        'Services & apps',
+        'CRMs, client portals, PWAs, Telegram bots',
+        '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/>'
+        '<rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+    ),
+    (
+        'Integrations & automation',
+        'CRM & 1C, AI assistants, payments, Web3',
+        '<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/>',
+    ),
+    (
+        'Design & brand',
+        'Interface design, logos, brand identity',
+        '<path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/>'
+        '<path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"/>'
+        '<path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/>',
+    ),
+]
+
+CARD_THEMES = {
+    'light': {'card': '#f6f8fa', 'border': '#d0d7de', 'title': '#1f2328', 'text': '#59636e', 'tile': 0.12},
+    'dark': {'card': '#161b22', 'border': '#30363d', 'title': '#f0f6fc', 'text': '#9198a1', 'tile': 0.2},
+}
+
+
+def _wrap(text, size, max_w):
+    lines, cur = [], ''
+    for word in text.split():
+        trial = f'{cur} {word}'.strip()
+        if cur and text_path(trial, size)[1] > max_w:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = trial
+    return lines + [cur]
+
+
+def services(theme):
+    c = CARD_THEMES[theme]
+    W, gap, pad = 1000, 16, 28
+    card_w = (W - gap) / 2
+    tile = 52
+    title_size, text_size, lh = 26, 19, 28
+    text_top = pad + tile + 36  # first description baseline
+    wrapped = [_wrap(desc, text_size, card_w - 2 * pad) for _, desc, _ in SERVICES]
+    rows = [wrapped[i : i + 2] for i in range(0, len(wrapped), 2)]
+    row_h = [text_top + (max(len(l) for l in r) - 1) * lh + pad for r in rows]
+    H = sum(row_h) + gap * (len(rows) - 1)
+
+    cards = []
+    for i, ((title, _, icon), lines) in enumerate(zip(SERVICES, wrapped)):
+        r, col = divmod(i, 2)
+        x = col * (card_w + gap)
+        y = sum(row_h[:r]) + gap * r
+        h = row_h[r]
+        title_d, _ = text_path(title, title_size, x + pad + tile + 18, y + pad + tile / 2 + 9, weight=600)
+        text_d = ' '.join(text_path(line, text_size, x + pad, y + text_top + k * lh)[0] for k, line in enumerate(lines))
+        cards.append(
+            f'<rect x="{_num(x + 0.5)}" y="{_num(y + 0.5)}" width="{_num(card_w - 1)}" height="{_num(h - 1)}" rx="14" '
+            f'fill="{c["card"]}" stroke="{c["border"]}"/>'
+            f'<rect x="{_num(x + pad)}" y="{_num(y + pad)}" width="{tile}" height="{tile}" rx="13" fill="{BLUE}" fill-opacity="{c["tile"]}"/>'
+            f'<g transform="translate({_num(x + pad + 12)} {_num(y + pad + 12)}) scale(1.1667)" fill="none" stroke="{BLUE}" '
+            f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{icon}</g>'
+            f'<path fill="{c["title"]}" d="{title_d}"/>'
+            f'<path fill="{c["text"]}" d="{text_d}"/>'
+        )
+    label = html.escape('; '.join(f'{t}: {d}' for t, d, _ in SERVICES))
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{_num(H)}" viewBox="0 0 {W} {_num(H)}" '
+        f'role="img" aria-label="{label}">\n  ' + '\n  '.join(cards) + '\n</svg>\n'
+    )
+
+
 def main():
     for theme in THEMES:
         (ASSETS / f'banner-{theme}.svg').write_text(banner(theme))
         (ASSETS / f'atom-{theme}.svg').write_text(atom(theme))
+        (ASSETS / f'services-{theme}.svg').write_text(services(theme))
     (ASSETS / 'typing.svg').write_text(typing())
     for f in sorted(ASSETS.glob('*.svg')):
         print(f'{f.relative_to(ASSETS.parent)}  {f.stat().st_size // 1024} KB')
