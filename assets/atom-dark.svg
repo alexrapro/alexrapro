@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="80 80 840 840" role="img" aria-label="webatom">
+  <style>
+    .wave { transform-origin: 300px 800px; animation: wave 2.6s ease-in-out infinite; }
+    .core { transform-origin: 482px 506px; animation: pulse 2.6s ease-in-out infinite; }
+    .e { transform-origin: 313px 740px; animation: pulse 2.6s ease-in-out -1.3s infinite; }
+    @keyframes wave {
+      0%, 55%, 100% { transform: rotate(0); }
+      8% { transform: rotate(14deg); } 16% { transform: rotate(-8deg); }
+      24% { transform: rotate(14deg); } 32% { transform: rotate(-4deg); }
+      40% { transform: rotate(10deg); }
+    }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(.86); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <g class="wave">
+    <path fill="#f0f6fc" d="M500 124.836C707.195 124.836 875.163 292.804 875.163 500C875.159 707.192 707.193 875.164 500 875.164C496.787 875.163 493.584 875.104 490.39 875.024C484.074 874.184 478.116 873.077 472.636 871.603C431.046 860.419 414.236 821.551 433.032 780.087C448.081 746.9 463.423 736.939 508.144 731.362C589.592 721.189 651.096 678.178 685.964 606.967C710.305 557.259 717.624 500.347 706.464 447.668C690.724 373.413 630.248 308.342 554.379 284.065C521.493 273.538 458.533 273.654 425.284 284.321C355.01 306.875 300.587 365.697 281.971 439.268C275.352 465.395 274.646 522.048 280.505 555.682C287.981 598.631 272.986 620.596 220.983 642.778C187.714 656.977 171.312 656.892 161.066 642.498C151.441 628.974 141.262 605.762 133.516 580.417C127.856 554.509 124.837 527.605 124.836 500C124.836 292.807 292.808 124.841 500 124.836Z"/>
+    <circle class="core" cx="482.257" cy="506.067" r="142.964" fill="#2B74E2"/>
+    <circle class="e" cx="313.57" cy="739.622" r="71.482" fill="#2B74E2"/>
+  </g>
+</svg>

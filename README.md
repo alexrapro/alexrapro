@@ -1,20 +1,44 @@
 <a href="https://webatom.ru">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/alexrapro/alexrapro/main/assets/banner-dark.png" />
-    <img src="assets/banner-light.png" width="100%" alt="webatom: websites, apps, integrations, AI" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/alexrapro/alexrapro/main/assets/banner-dark.svg" />
+    <img src="https://raw.githubusercontent.com/alexrapro/alexrapro/main/assets/banner-light.svg" width="100%" alt="webatom: websites, apps, integrations, AI" />
   </picture>
 </a>
 
-### Hi, I'm Alex 👋
+### Hi, I'm Alex <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/alexrapro/alexrapro/main/assets/atom-dark.svg" /><img src="https://raw.githubusercontent.com/alexrapro/alexrapro/main/assets/atom-light.svg" height="26" alt="" /></picture>
+
+<img src="https://raw.githubusercontent.com/alexrapro/alexrapro/main/assets/typing.svg" alt="Shipping products end to end · Full-stack: TypeScript &amp; Python · CRMs, PWAs and Telegram bots · AI assistants for real business" />
 
 Founder and lead developer at **[webatom](https://webatom.ru)**, a studio that builds websites, web apps, integrations and AI tools for businesses.
 
-**What we build**
+### What we build
 
-- 🌐 **Websites & stores**: landing pages, corporate sites, e-commerce
-- 🧩 **Services & apps**: CRM systems and client portals, PWAs, Telegram bots
-- 🔗 **Integrations & automation**: CRM, 1C and other systems, AI assistants, payments and Web3
-- 🎨 **Design & brand**: interface design, logos, brand identity
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="assets/icons/websites.svg" width="40" height="40" alt="" /><br />
+      <b>Websites & stores</b><br />
+      <sub>Landing pages, corporate sites, e-commerce</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="assets/icons/apps.svg" width="40" height="40" alt="" /><br />
+      <b>Services & apps</b><br />
+      <sub>CRM systems and client portals, PWAs, Telegram bots</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="assets/icons/integrations.svg" width="40" height="40" alt="" /><br />
+      <b>Integrations & automation</b><br />
+      <sub>CRM, 1C and other systems, AI assistants, payments and Web3</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="assets/icons/design.svg" width="40" height="40" alt="" /><br />
+      <b>Design & brand</b><br />
+      <sub>Interface design, logos, brand identity</sub>
+    </td>
+  </tr>
+</table>
 
 ### Stack
 
