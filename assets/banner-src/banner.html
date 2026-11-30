@@ -1,0 +1,160 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<!--
+	Source of assets/banner-{light,dark}.png. Re-render from this folder:
+	"Google Chrome" --headless=new --hide-scrollbars --allow-file-access-from-files \
+	  --force-device-scale-factor=2 --default-background-color=00000000 \
+	  --virtual-time-budget=10000 --window-size=1280,320 \
+	  --screenshot=../banner-dark.png "file://$PWD/banner.html?theme=dark"
+-->
+<style>
+	@font-face {
+		font-family: 'Inter Tight';
+		src: url('InterTight-400.woff2') format('woff2');
+		font-weight: 400;
+		font-display: block;
+	}
+	:root {
+		--bg: #ffffff;
+		--border: #d0d7de;
+		--fg: #1f2328;
+		--muted: #59636e;
+		--accent: #2b74e2;
+		--ring: rgba(43, 116, 226, 0.08);
+	}
+	:root[data-theme='dark'] {
+		--bg: #0d1117;
+		--border: #30363d;
+		--fg: #f0f6fc;
+		--muted: #9198a1;
+		--ring: rgba(43, 116, 226, 0.14);
+	}
+	html,
+	body {
+		margin: 0;
+		background: transparent;
+	}
+	.card {
+		box-sizing: border-box;
+		width: 1280px;
+		height: 320px;
+		border-radius: 24px;
+		border: 1px solid var(--border);
+		background: var(--bg);
+		position: relative;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 26px;
+		font-family: 'Inter Tight', sans-serif;
+	}
+	/* icon motif: big ring + two dots */
+	.deco {
+		position: absolute;
+		border-radius: 50%;
+	}
+	.ring {
+		width: 420px;
+		height: 420px;
+		right: -120px;
+		top: -150px;
+		border: 56px solid var(--ring);
+	}
+	.dot-a {
+		width: 120px;
+		height: 120px;
+		left: -36px;
+		bottom: -44px;
+		background: var(--ring);
+	}
+	.dot-b {
+		width: 44px;
+		height: 44px;
+		left: 104px;
+		bottom: 58px;
+		background: var(--ring);
+	}
+	canvas {
+		width: 560px;
+		height: auto;
+		display: block;
+		position: relative;
+	}
+	.tagline {
+		position: relative;
+		font-size: 30px;
+		font-weight: 400;
+		letter-spacing: 0.01em;
+		color: var(--fg);
+		display: flex;
+		align-items: center;
+		gap: 18px;
+	}
+	.tagline i {
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: var(--accent);
+		display: inline-block;
+	}
+</style>
+</head>
+<body>
+<div class="card">
+	<span class="deco ring"></span>
+	<span class="deco dot-a"></span>
+	<span class="deco dot-b"></span>
+	<canvas id="mark"></canvas>
+	<div class="tagline">
+		<span>Websites</span><i></i><span>Apps</span><i></i><span>Integrations</span><i></i><span>AI</span>
+	</div>
+</div>
+<script>
+	const dark = new URLSearchParams(location.search).get('theme') === 'dark'
+	if (dark) document.documentElement.dataset.theme = 'dark'
+
+	// Wordmark crop from og-source.png (2400x1260), without the Russian tagline.
+	const CROP = { x: 455, y: 425, w: 1490, h: 290 }
+	const img = new Image()
+	img.onload = () => {
+		const c = document.getElementById('mark')
+		c.width = CROP.w
+		c.height = CROP.h
+		const ctx = c.getContext('2d')
+		ctx.drawImage(img, CROP.x, CROP.y, CROP.w, CROP.h, 0, 0, CROP.w, CROP.h)
+		const d = ctx.getImageData(0, 0, CROP.w, CROP.h)
+		const p = d.data
+		const fg = dark ? [240, 246, 252] : [31, 35, 40]
+		for (let i = 0; i < p.length; i += 4) {
+			const [r, g, b] = [p[i], p[i + 1], p[i + 2]]
+			const isBlue = b - r > 15
+			if (isBlue) continue
+			// grayscale pixel: darkness -> alpha of foreground colour, white -> transparent
+			const lum = (r + g + b) / 3
+			const a = Math.round(255 - lum)
+			p[i] = fg[0]
+			p[i + 1] = fg[1]
+			p[i + 2] = fg[2]
+			p[i + 3] = Math.round((a * p[i + 3]) / 255)
+		}
+		// blue pixels: un-blend from white background to keep antialiasing clean
+		for (let i = 0; i < p.length; i += 4) {
+			const [r, g, b] = [p[i], p[i + 1], p[i + 2]]
+			if (!(b - r > 15)) continue
+			const t = Math.min(1, (255 - r) / (255 - 43))
+			p[i] = 43
+			p[i + 1] = 116
+			p[i + 2] = 226
+			p[i + 3] = Math.round(255 * t)
+		}
+		ctx.putImageData(d, 0, 0)
+		document.body.dataset.ready = '1'
+	}
+	img.src = 'og-source.png'
+</script>
+</body>
+</html>
